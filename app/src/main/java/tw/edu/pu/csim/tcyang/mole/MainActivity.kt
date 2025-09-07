@@ -49,11 +49,14 @@ fun MoleScreen(
     moleViewModel: MoleViewModel = viewModel()
 ) {
     val counter = moleViewModel.counter
-    Box (
+
+    val stay = moleViewModel.stay
+
+    Box(
         modifier = Modifier.fillMaxSize(),
         Alignment.Center
     ) {
-        Text(counter.toString())
+        Text("分數: $counter \n時間: $stay")
     }
 
     Image(
@@ -64,5 +67,7 @@ fun MoleScreen(
             .size(150.dp)
             .clickable { moleViewModel.incrementCounter()  }
     )
+
+
 
 }
