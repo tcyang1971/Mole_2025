@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -16,11 +17,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
@@ -52,8 +57,19 @@ fun MoleScreen(
 
     val stay = moleViewModel.stay
 
+    // DP-to-pixel轉換
+    val density = LocalDensity.current
+
+    // 地鼠Dp轉Px
+    val moleSizeDp = 150.dp
+    val moleSizePx = with(density) { moleSizeDp.roundToPx() }
+
+
+
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
+            .onSizeChanged { intSize ->  // 用來獲取全螢幕尺寸px
+                moleViewModel.getArea(intSize, moleSizePx) },
         Alignment.Center
     ) {
         Text("分數: $counter \n時間: $stay")
@@ -63,10 +79,33 @@ fun MoleScreen(
         painter = painterResource(id = R.drawable.mole),
         contentDescription = "地鼠",
         modifier = Modifier
-            .offset { IntOffset(50, 200) }
-            .size(150.dp)
+            .offset { IntOffset(moleViewModel.offsetX, moleViewModel.offsetY) }
+            .size(moleSizeDp)
             .clickable { moleViewModel.incrementCounter()  }
     )
+
+    // 儲存貓頭鷹當前的位置
+    var owlOffsetX by remember { mutableStateOf(100) }
+    var owlOffsetY by remember { mutableStateOf(400) }
+
+    Image(
+        painter = painterResource(id = R.drawable.owl),
+        contentDescription = "貓頭鷹",
+        modifier = Modifier
+            .offset { IntOffset(owlOffsetX,owlOffsetY) }
+            .size(moleSizeDp/2)
+            // 透過 pointerInput 處理手勢
+            .pointerInput(Unit) {
+                // 拖曳事件發生時，更新偏移量
+                detectDragGestures { change, dragAmount ->
+                    // 消耗事件，表示已處理，不需再傳遞給其他處理器
+                    change.consume()
+                    owlOffsetX += dragAmount.x.toInt()
+                    owlOffsetY += dragAmount.y.toInt()
+                }
+            }
+    )
+
 
 
 
