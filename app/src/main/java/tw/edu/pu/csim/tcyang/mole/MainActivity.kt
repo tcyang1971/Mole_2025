@@ -51,7 +51,8 @@ class MainActivity : ComponentActivity() {
 fun MoleScreen(
     // viewModel() 函數會自動處理 ViewModel 的創建和生命週期管理。
     // 如果 ViewModel 已經存在（例如在螢幕旋轉後），它會返回現有的實例。
-    moleViewModel: MoleViewModel = viewModel()
+    moleViewModel: MoleViewModel = viewModel(),
+    owlViewModel: OwlViewModel = viewModel()
 ) {
     val counter = moleViewModel.counter
 
@@ -84,9 +85,10 @@ fun MoleScreen(
             .clickable { moleViewModel.incrementCounter()  }
     )
 
-    // 儲存貓頭鷹當前的位置
-    var owlOffsetX by remember { mutableStateOf(100) }
-    var owlOffsetY by remember { mutableStateOf(400) }
+    // 從 OwlViewModel 觀察貓頭鷹的位置
+    val owlOffsetX = owlViewModel.owlOffsetX
+    val owlOffsetY = owlViewModel.owlOffsetY
+
 
     Image(
         painter = painterResource(id = R.drawable.owl),
@@ -100,8 +102,9 @@ fun MoleScreen(
                 detectDragGestures { change, dragAmount ->
                     // 消耗事件，表示已處理，不需再傳遞給其他處理器
                     change.consume()
-                    owlOffsetX += dragAmount.x.toInt()
-                    owlOffsetY += dragAmount.y.toInt()
+                    // 將拖曳更新的任務委託給 OwlViewModel
+                    owlViewModel.owlDrag(dragAmount.x.toInt(),
+                        dragAmount.y.toInt())
                 }
             }
     )
